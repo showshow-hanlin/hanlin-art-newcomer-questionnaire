@@ -1,0 +1,1666 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="googlebot" content="noindex, nofollow">
+  <title>美編部新人訓練手冊 - 問卷調查（115.12.08 初版）</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;600;700;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Noto Sans TC"', 'sans-serif'],
+          },
+          colors: {
+            paper: '#FAF8F5',
+            card: '#FFFFFF',
+            ink: '#1E293B',
+            muted: '#475569',
+            navy: '#1E3A5F',
+            amberAccent: '#C26D1F',
+            borderWarm: '#E7E2D8',
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    html {
+      scroll-behavior: smooth;
+      font-family: 'Noto Sans TC', sans-serif;
+    }
+    body {
+      background-color: #FAF8F5;
+      color: #1E293B;
+      -webkit-font-smoothing: antialiased;
+      line-break: auto;
+      word-break: normal;
+      overflow-wrap: break-word;
+    }
+    h1, h2, h3, h4, .question-title {
+      text-wrap: wrap;
+      line-break: auto;
+      word-break: normal;
+      overflow-wrap: break-word;
+    }
+    p, span, label, li, .option-text {
+      text-wrap: wrap;
+      line-break: auto;
+      word-break: normal;
+      overflow-wrap: break-word;
+    }
+    button, .badge-nowrap, .label-nowrap {
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .option-card {
+      transition: all 0.16s ease-in-out;
+    }
+    .option-card:hover {
+      border-color: #94A3B8;
+      background-color: #F8FAFC;
+    }
+    .option-card.selected {
+      border-color: #1E3A5F;
+      background-color: #F0F5FA;
+      box-shadow: 0 1px 3px rgba(30, 58, 95, 0.08);
+    }
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #F1EFEA;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #CBD5E1;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94A3B8;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+<!-- 簡易通關密碼鎖定畫面 -->
+<div id="auth-overlay" style="position:fixed;inset:0;background:#f8fafc;z-index:99999;display:flex;align-items:center;justify-content:center;padding:16px;font-family:sans-serif;">
+  <div style="background:#fff;padding:32px;border-radius:16px;box-shadow:0 10px 25px rgba(0,0,0,0.08);max-width:360px;width:100%;text-align:center;border:1px solid #e2e8f0;">
+    <h2 style="margin:0 0 8px;font-size:20px;color:#0f172a;">美編部內部問卷驗證</h2>
+    <p style="margin:0 0 20px;font-size:14px;color:#64748b;">請輸入部門通關密碼以開啟問卷</p>
+    <input id="auth-input" type="password" placeholder="請輸入通關密碼" style="width:100%;box-sizing:border-box;padding:10px 14px;border:1px solid #cbd5e1;border-radius:8px;font-size:15px;margin-bottom:12px;outline:none;" onkeydown="if(event.key==='Enter') checkPasscode()">
+    <button onclick="checkPasscode()" style="width:100%;padding:10px;background:#2563eb;color:#fff;border:none;border-radius:8px;font-size:15px;font-weight:600;cursor:pointer;">確認進入</button>
+    <p id="auth-error" style="margin:12px 0 0;font-size:13px;color:#ef4444;display:none;">密碼錯誤，請重新輸入</p>
+  </div>
+</div>
+
+<script>
+  (function() {
+    // ▼ 在這裡修改您的通關密碼
+    const PASSCODE = "M4B0";
+    const STORAGE_KEY = "art_survey_unlocked";
+
+    // 若同一次瀏覽器分頁已解鎖過，直接隱藏遮罩
+    if (sessionStorage.getItem(STORAGE_KEY) === "true") {
+      document.getElementById("auth-overlay").style.display = "none";
+    }
+
+    window.checkPasscode = function() {
+      const input = document.getElementById("auth-input").value.trim();
+      if (input === PASSCODE) {
+        sessionStorage.setItem(STORAGE_KEY, "true");
+        document.getElementById("auth-overlay").style.display = "none";
+      } else {
+        document.getElementById("auth-error").style.display = "block";
+      }
+    };
+  })();
+</script>
+
+  <!-- 頂部固定導覽列 -->
+  <header class="sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-borderWarm shadow-sm">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 py-3">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <!-- 左側標題與版本 -->
+        <div class="flex items-center gap-3 min-w-0">
+          <div class="w-9 h-9 rounded-xl bg-navy text-white flex items-center justify-center shrink-0 shadow-sm">
+            <i class="fa-solid fa-book-open text-sm"></i>
+          </div>
+          <div class="min-w-0">
+            <div class="flex items-center gap-2 flex-wrap">
+              <h1 class="text-base sm:text-lg font-bold text-ink tracking-tight">美編部新人訓練手冊 - 問卷調查</h1>
+              <span class="badge-nowrap text-xs font-semibold px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 border border-amber-200">115.12.08 初版</span>
+            </div>
+            <p class="text-xs text-muted hidden sm:block">前期基礎版編修需求盤點・自主查閱工具書</p>
+          </div>
+        </div>
+
+        <!-- 右側雲端連線狀態（固定顯示問卷填寫頁面） -->
+        <div class="flex items-center gap-2 shrink-0 flex-wrap">
+          <button type="button" id="cloudConfigBtn" onclick="openCloudModal()"
+            class="px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold transition border border-emerald-300 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 flex items-center gap-1.5 whitespace-nowrap shrink-0">
+            <i class="fa-solid fa-cloud"></i>
+            <span id="cloudBtnLabel">已連線 Google 試算表</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- 填寫模式專屬：進度條與區塊快速跳轉 -->
+      <div id="surveyNavBar" class="mt-3 pt-2.5 border-t border-stone-100 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+        <nav class="flex items-center gap-1.5 overflow-x-auto pb-1 sm:pb-0 text-xs font-medium">
+          <a href="#sec-basic" class="badge-nowrap px-2.5 py-1 rounded-lg bg-stone-100 hover:bg-stone-200 text-ink transition">基本資訊</a>
+          <a href="#sec-part1" class="badge-nowrap px-2.5 py-1 rounded-lg bg-stone-100 hover:bg-stone-200 text-ink transition">名詞與行政表單</a>
+          <a href="#sec-part2" class="badge-nowrap px-2.5 py-1 rounded-lg bg-stone-100 hover:bg-stone-200 text-ink transition">基本流程與組別</a>
+          <a href="#sec-part3" class="badge-nowrap px-2.5 py-1 rounded-lg bg-stone-100 hover:bg-stone-200 text-ink transition">查閱方式與建議</a>
+        </nav>
+
+        <div class="flex items-center gap-2.5 shrink-0">
+          <span id="draftStatusBadge" class="badge-nowrap text-[11px] text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-full hidden sm:inline-flex items-center gap-1">
+            <i class="fa-solid fa-cloud-check"></i> 已自動暫存
+          </span>
+          <div class="w-28 sm:w-32 h-2 bg-stone-200 rounded-full overflow-hidden">
+            <div id="progressBar" class="h-full bg-amberAccent rounded-full transition-all duration-300" style="width: 0%;"></div>
+          </div>
+          <span id="progressText" class="text-xs font-bold text-navy w-20 text-right">0 / 15 項</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- 全域訊息提示框 (Toast) -->
+  <div id="toastBanner" class="fixed bottom-5 right-5 z-50 hidden transform transition-all duration-300 max-w-[calc(100vw-2.5rem)]">
+    <div class="bg-slate-800 text-white px-4 py-3 rounded-xl shadow-lg flex items-center gap-2.5 text-sm font-medium border border-slate-700">
+      <i id="toastIcon" class="fa-solid fa-circle-check text-emerald-400 shrink-0"></i>
+      <span id="toastMessage">操作成功</span>
+    </div>
+  </div>
+
+  <!-- 雲端彙整設定彈窗（Google 試算表連線資訊） -->
+  <div id="cloudModal" class="fixed inset-0 z-50 hidden bg-slate-900/55 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-2xl w-full max-h-[90vh] flex flex-col shadow-2xl border border-borderWarm overflow-hidden">
+      <div class="bg-navy px-6 py-4 text-white flex items-center justify-between shrink-0">
+        <div class="flex items-center gap-2.5">
+          <i class="fa-solid fa-cloud-arrow-up text-amber-300"></i>
+          <h3 class="text-base sm:text-lg font-extrabold">Google 試算表自動彙整設定</h3>
+        </div>
+        <button type="button" onclick="closeCloudModal()" class="w-8 h-8 rounded-lg bg-white/10 hover:bg-white/20 flex items-center justify-center text-white transition">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <div class="p-6 overflow-y-auto space-y-5 text-sm">
+        <div class="bg-emerald-50/80 border border-emerald-200 rounded-xl p-4 space-y-2.5">
+          <div class="flex items-center gap-2 text-emerald-900 font-extrabold text-sm">
+            <i class="fa-solid fa-circle-check text-emerald-600"></i>
+            <span>已內建雲端試算表連線！可直接發放問卷：</span>
+          </div>
+          <div class="flex flex-col sm:flex-row gap-2">
+            <input type="text" id="boundShareUrlInput" readonly
+              class="flex-1 min-w-0 text-xs bg-white border border-emerald-300 rounded-lg px-3 py-2 font-mono text-slate-700 focus:outline-none" />
+            <button type="button" onclick="copyBoundShareUrl()"
+              class="px-3.5 py-2 rounded-lg bg-navy hover:bg-slate-800 text-white text-xs font-bold shrink-0 transition flex items-center justify-center gap-1.5">
+              <i class="fa-solid fa-link"></i>
+              <span>複製目前網頁連結</span>
+            </button>
+          </div>
+          <p class="text-[11px] text-emerald-800 leading-relaxed">
+            ※ 雲端接收網址已直接寫入本 HTML 檔案中（無需額外網址參數）。只要將本網頁上傳至網頁空間（如 Netlify Drop / GitHub Pages）或直接傳送 HTML 檔給新人填寫，送出後皆會自動寫入 Google 試算表。
+          </p>
+        </div>
+
+        <div class="space-y-2">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h4 class="font-extrabold text-navy text-xs sm:text-sm">備用：Google Apps Script 接收程式碼參考</h4>
+            <button type="button" onclick="copyAppsScriptCode()"
+              class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold flex items-center gap-1.5 transition">
+              <i class="fa-solid fa-copy"></i>
+              <span>複製程式碼</span>
+            </button>
+          </div>
+          <textarea id="appsScriptCodeBox" readonly rows="6"
+            class="w-full rounded-xl bg-slate-900 text-emerald-300 font-mono text-xs p-3.5 leading-relaxed focus:outline-none"></textarea>
+        </div>
+      </div>
+
+      <div class="bg-stone-50 border-t border-stone-200 px-6 py-3 flex justify-end shrink-0">
+        <button type="button" onclick="closeCloudModal()" class="px-4 py-2 rounded-xl text-sm font-bold bg-stone-200 hover:bg-stone-300 text-ink transition">
+          關閉視窗
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 清除重填確認彈窗 -->
+  <div id="resetConfirmModal" class="fixed inset-0 z-50 hidden bg-slate-900/55 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full shadow-2xl border border-borderWarm overflow-hidden">
+      <div class="p-6 space-y-3">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-full bg-rose-100 text-rose-600 flex items-center justify-center shrink-0">
+            <i class="fa-solid fa-rotate-left"></i>
+          </div>
+          <h3 class="text-base sm:text-lg font-extrabold text-ink">確定要清空所有填寫內容嗎？</h3>
+        </div>
+        <p class="text-sm text-muted leading-relaxed">
+          按下「確定清除」後，目前畫面上已勾選與輸入的所有文字（含瀏覽器暫存草稿）都會一併清空，此動作無法復原。
+        </p>
+      </div>
+      <div class="bg-stone-50 border-t border-stone-200 px-6 py-3.5 flex items-center justify-end gap-2.5">
+        <button type="button" onclick="closeResetModal()"
+          class="px-4 py-2 rounded-xl text-sm font-bold bg-white border border-stone-300 hover:bg-stone-100 text-ink transition">
+          取消
+        </button>
+        <button type="button" onclick="executeResetSurvey()"
+          class="px-4 py-2 rounded-xl text-sm font-bold bg-rose-600 hover:bg-rose-700 text-white shadow-xs transition flex items-center gap-1.5">
+          <i class="fa-solid fa-trash-can"></i>
+          <span>確定清除</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 分頁一：填寫問卷主內容 ==================== -->
+  <main id="surveyView" class="flex-1 max-w-4xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-6">
+
+    <!-- 標題與填寫說明卡片 -->
+    <section class="bg-white rounded-2xl border border-borderWarm shadow-xs overflow-hidden">
+      <div class="bg-navy px-6 py-5 text-white">
+        <span class="inline-block text-xs font-bold tracking-wider uppercase text-amber-300 mb-1">美編部內部需求調查・115.12.08 初版</span>
+        <h2 class="text-xl sm:text-2xl font-extrabold tracking-tight">美編部新人訓練手冊 - 問卷調查</h2>
+      </div>
+
+      <div class="p-6 bg-amber-50/60 border-t border-amber-100">
+        <div class="flex items-start gap-3">
+          <div class="w-8 h-8 rounded-lg bg-amber-100 text-amber-800 flex items-center justify-center shrink-0 mt-0.5">
+            <i class="fa-solid fa-circle-info text-sm"></i>
+          </div>
+          <div>
+            <h3 class="text-sm font-bold text-amber-950 mb-1.5">填寫說明</h3>
+            <p class="text-sm text-slate-700 leading-relaxed text-left">
+              本問卷旨在了解大家入職初期在<strong>行政作業、系統操作、表單使用及基本流程</strong>上最常遇到的盲點與各組別流程缺漏，作為改版《美編部新人訓練手冊（前期基礎版）》的參考。<strong>問卷結果僅供手冊編修與流程釐清使用，不作為個人能力考核依據</strong>，請安心依實際經驗填寫（員編與姓名為必填，僅供後續核對組別流程細節時聯繫使用）。
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 問卷表單 -->
+    <form id="surveyForm" novalidate onsubmit="event.preventDefault(); generateSubmissionResult();" class="space-y-8">
+      <!-- 基本資訊區塊標題 + 員編與姓名（必填） -->
+      <section id="sec-basic" class="scroll-mt-28 space-y-4">
+        <div class="px-1 pt-2 border-b-2 border-navy/15 pb-2.5 space-y-1">
+          <span class="block text-xs font-bold text-amberAccent tracking-wider">基本資訊</span>
+          <h2 class="text-lg sm:text-xl font-extrabold text-navy">〔基本資訊〕</h2>
+          <p class="text-xs text-muted">協助我們了解您的年資背景、負責學制科目與業務接觸程度</p>
+        </div>
+
+        <!-- 員編與姓名必填卡片 -->
+        <div class="bg-white rounded-2xl border border-borderWarm p-5 sm:p-6 shadow-xs">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-6">
+            <!-- 員編（必填） -->
+            <div>
+              <div class="flex items-center justify-between mb-1.5">
+                <label for="empId" class="text-sm font-bold text-ink flex items-center gap-1.5">
+                  <span>員編</span>
+                  <span class="text-rose-600 font-extrabold">*</span>
+                  <span class="badge-nowrap text-[11px] font-semibold px-2 py-0.5 rounded-full bg-rose-50 text-rose-700 border border-rose-200">必填</span>
+                </label>
+              </div>
+              <input type="text" id="empId" required placeholder="請輸入您的員工編號（必填）" oninput="onMetaInput('empId')"
+                class="w-full text-sm bg-stone-50/70 focus:bg-white border border-stone-300 rounded-xl px-3.5 py-2.5 text-ink focus:outline-none focus:border-navy focus:ring-2 focus:ring-navy/15 transition" />
+              <p id="empIdError" class="hidden text-xs font-semibold text-rose-600 mt-1.5 flex items-center gap-1">
+                <i class="fa-solid fa-circle-exclamation"></i>
+                <span>此欄位為必填，請填寫後再送出</span>
+              </p>
+            </div>
+
+            <!-- 姓名（必填） -->
+            <div>
+              <div class="flex items-center justify-between mb-1.5">
+                <label for="empName" class="text-sm font-bold text-ink flex items-center gap-1.5">
+                  <span>姓名</span>
+                  <span class="text-rose-600 font-extrabold">*</span>
+                  <span class="badge-nowrap text-[11px] font-semibold px-2 py-0.5 rounded-full bg-rose-50 text-rose-700 border border-rose-200">必填</span>
+                </label>
+              </div>
+              <input type="text" id="empName" required placeholder="請輸入您的姓名（必填）" oninput="onMetaInput('empName')"
+                class="w-full text-sm bg-stone-50/70 focus:bg-white border border-stone-300 rounded-xl px-3.5 py-2.5 text-ink focus:outline-none focus:border-navy focus:ring-2 focus:ring-navy/15 transition" />
+              <p id="empNameError" class="hidden text-xs font-semibold text-rose-600 mt-1.5 flex items-center gap-1">
+                <i class="fa-solid fa-circle-exclamation"></i>
+                <span>此欄位為必填，請填寫後再送出</span>
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <div id="basicQuestionsContainer" class="space-y-4"></div>
+      </section>
+
+      <!-- 其餘三大區塊題目動態容器 -->
+      <div id="questionsContainer" class="space-y-8"></div>
+
+      <!-- 底部操作列 -->
+      <div class="bg-white rounded-2xl border border-borderWarm p-5 sm:p-6 shadow-xs flex flex-col sm:flex-row items-center justify-between gap-4">
+        <p class="text-xs text-muted">確認填寫完畢後，請點擊右側按鈕送出問卷。</p>
+        <div class="w-full sm:w-auto flex flex-col sm:flex-row items-center gap-2.5">
+          <button type="button" onclick="openResetModal()"
+            class="w-full sm:w-auto px-5 py-3 rounded-xl text-sm font-bold text-slate-600 bg-stone-100 hover:bg-rose-50 hover:text-rose-700 border border-stone-200 hover:border-rose-200 transition flex items-center justify-center gap-2">
+            <i class="fa-solid fa-rotate-left"></i>
+            <span>一鍵清除重填</span>
+          </button>
+          <button type="submit" id="submitSurveyBtn"
+            class="w-full sm:w-auto px-7 py-3 rounded-xl text-sm sm:text-base font-bold text-white bg-navy hover:bg-slate-800 shadow-sm transition flex items-center justify-center gap-2">
+            <i class="fa-solid fa-paper-plane"></i>
+            <span id="submitBtnText">送出問卷</span>
+          </button>
+        </div>
+      </div>
+    </form>
+
+    <!-- 送出完成提示面板 -->
+    <section id="resultSection" class="hidden scroll-mt-24 bg-white rounded-2xl border-2 border-emerald-200 shadow-md overflow-hidden">
+      <!-- 雲端自動寫入狀態提示橫幅 -->
+      <div id="cloudSyncSuccessBanner" class="hidden bg-emerald-600 text-white px-6 py-3.5 flex items-center gap-3">
+        <i class="fa-solid fa-cloud-check text-lg shrink-0"></i>
+        <p class="text-sm sm:text-base font-extrabold">✅ 已自動傳送並寫入 Google 試算表！無需額外回傳檔案。</p>
+      </div>
+
+      <div class="bg-emerald-50 px-6 py-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div class="flex items-center gap-3.5">
+          <div class="w-10 h-10 rounded-full bg-emerald-600 text-white flex items-center justify-center shrink-0">
+            <i class="fa-solid fa-check"></i>
+          </div>
+          <div>
+            <h3 id="resultHeaderTitle" class="text-base sm:text-lg font-extrabold text-emerald-950">感謝您的填寫！問卷已成功送出</h3>
+            <p id="resultHeaderDesc" class="text-xs sm:text-sm text-emerald-800 mt-0.5">您的填答資料已自動傳送至部門 Google 試算表，感謝您協助完善美編部新人訓練手冊。</p>
+          </div>
+        </div>
+        <button type="button" onclick="openResetModal()"
+          class="self-start sm:self-center px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-white hover:bg-emerald-100 text-emerald-900 border border-emerald-300 shadow-2xs transition flex items-center gap-1.5">
+          <i class="fa-solid fa-rotate-left"></i>
+          <span>清空並填寫下一份</span>
+        </button>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ==================== 分頁二：問卷彙整檢視器 ==================== -->
+  <main id="statsView" class="hidden flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-6">
+
+    <!-- 統計說明與檔案匯入區 -->
+    <section class="bg-white rounded-2xl border border-borderWarm p-6 shadow-xs space-y-4">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-stone-100 pb-4">
+        <div>
+          <span class="text-xs font-bold text-amberAccent uppercase tracking-wider">負責人彙整工具</span>
+          <h2 class="text-xl sm:text-2xl font-extrabold text-ink mt-0.5">問卷回收統計與痛點彙整</h2>
+          <p class="text-sm text-muted mt-1">可一次選取從 Google 試算表匯出的 <code class="bg-stone-100 px-1.5 py-0.5 rounded text-xs">.csv</code> 或 <code class="bg-stone-100 px-1.5 py-0.5 rounded text-xs">.json</code> 檔案，自動統計高頻痛點與組別缺漏。</p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2.5 shrink-0">
+          <button type="button" onclick="loadDemoStats()"
+            class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-amber-50 text-amber-900 border border-amber-200 hover:bg-amber-100 transition flex items-center gap-1.5">
+            <i class="fa-solid fa-wand-magic-sparkles"></i>
+            <span>載入示範資料 (5份)</span>
+          </button>
+          <button type="button" onclick="clearStatsData()"
+            class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-stone-100 text-muted hover:bg-stone-200 transition">
+            清空統計
+          </button>
+        </div>
+      </div>
+
+      <!-- 拖放／上傳檔案框 -->
+      <label for="statsFileInput"
+        class="border-2 border-dashed border-slate-300 hover:border-navy bg-stone-50/70 hover:bg-slate-50 rounded-2xl p-6 flex flex-col items-center justify-center text-center cursor-pointer transition">
+        <div class="w-12 h-12 rounded-full bg-navy/10 text-navy flex items-center justify-center mb-2.5">
+          <i class="fa-solid fa-cloud-arrow-up text-xl"></i>
+        </div>
+        <p class="text-sm font-bold text-ink">點擊選取或拖曳問卷資料檔至此處上傳</p>
+        <p class="text-xs text-muted mt-1">支援上傳從 Google 試算表匯出的 CSV 或 JSON 檔案（純前端本機運算，資料不會外傳）</p>
+        <input type="file" id="statsFileInput" multiple accept=".json,.csv" onchange="handleStatsFileUpload(event)" class="hidden" />
+      </label>
+
+      <!-- 已載入份數與名單列 -->
+      <div id="statsMetaBar" class="hidden flex flex-wrap items-center justify-between gap-2 bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-xs">
+        <div class="flex items-center gap-2 font-bold text-navy">
+          <i class="fa-solid fa-users"></i>
+          <span>目前已彙整份數：<span id="statsTotalCount" class="text-base text-amberAccent">0</span> 份</span>
+        </div>
+        <div id="statsRespondentList" class="text-muted"></div>
+      </div>
+    </section>
+
+    <!-- 統計圖表渲染容器 -->
+    <div id="statsDashboard" class="space-y-6">
+      <div class="bg-white rounded-2xl border border-borderWarm p-10 text-center text-muted">
+        <i class="fa-solid fa-chart-pie text-4xl text-slate-300 mb-3"></i>
+        <p class="text-base font-bold text-ink">尚未載入問卷資料</p>
+        <p class="text-sm mt-1">請上傳從 Google 試算表匯出的 CSV／JSON 檔案，或點擊右上角「載入示範資料」預覽統計分析畫面。</p>
+      </div>
+    </div>
+
+  </main>
+
+  <footer class="bg-white border-t border-borderWarm py-5 mt-12">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-muted">
+      <p>美編部新人訓練手冊（前期基礎版）需求盤點問卷・115.12.08 初版</p>
+      <p>僅供內部手冊編修與流程對齊使用，不作為個人考核依據</p>
+    </div>
+  </footer>
+
+  <script>
+    // ==================== 0. Google 試算表自動同步設定 ====================
+    const DEFAULT_GOOGLE_SCRIPT_URL = "https://script.google.com/a/macros/hanlin.com.tw/s/AKfycbwQWXLkS4bfFnD2o9XXvFjpqnBJwuE9B1XvmArDeK04W3MoJ6Xei2nnnJ2dywIB0Qx9Kw/exec";
+
+    const APPS_SCRIPT_TEMPLATE = `function doPost(e) {
+  var lock = LockService.getScriptLock();
+  lock.tryLock(10000);
+  try {
+    var sheet = SpreadsheetApp.getActiveSpreadsheet().getActiveSheet();
+    var data = JSON.parse(e.postData.contents);
+    var headers = [
+      "填寫時間", "員編", "姓名",
+      "1. 到職時間", "2. 負責或支援科目組別", "3. 主要接觸業務範圍", "4. 主要熟悉業務範圍",
+      "5. 最易混淆名詞與組織資訊", "6. 最易卡住或犯錯的行政系統表單", "7. 期望手冊提供的查閱方式",
+      "8. 基本業務流程易混淆處", "9. 科目組別流程缺漏項目", "10. 科目組別具體缺漏說明",
+      "11. 入職初期最常重複問人的基本問題", "12. 偏好的手冊編排方式", "13. 大綱可簡化合併與必補建議"
+    ];
+    if (sheet.getLastRow() === 0) {
+      sheet.appendRow(headers);
+      sheet.getRange(1, 1, 1, headers.length).setFontWeight("bold").setBackground("#F1F5F9");
+    }
+    var row = [
+      data.submittedAt || new Date().toLocaleString("zh-TW"),
+      data.empId || "",
+      data.empName || "",
+      data.q1 || "", data.q2 || "", data.q3 || "", data.q4 || "",
+      data.q5 || "", data.q6 || "", data.q7 || "",
+      data.q8 || "", data.q9 || "", data.q10 || "",
+      data.q11 || "", data.q12 || "", data.q13 || ""
+    ];
+    sheet.appendRow(row);
+    return ContentService.createTextOutput(JSON.stringify({ status: "success" })).setMimeType(ContentService.MimeType.JSON);
+  } catch (err) {
+    return ContentService.createTextOutput(JSON.stringify({ status: "error", message: err.toString() })).setMimeType(ContentService.MimeType.JSON);
+  } finally {
+    lock.releaseLock();
+  }
+}`;
+
+    function getActiveSheetWebhookUrl() {
+      return (DEFAULT_GOOGLE_SCRIPT_URL || '').trim();
+    }
+
+    function openCloudModal() {
+      const codeBox = document.getElementById('appsScriptCodeBox');
+      if (codeBox) codeBox.value = APPS_SCRIPT_TEMPLATE;
+      const shareInput = document.getElementById('boundShareUrlInput');
+      if (shareInput) {
+        shareInput.value = window.location.origin + window.location.pathname;
+      }
+      document.getElementById('cloudModal').classList.remove('hidden');
+    }
+
+    function closeCloudModal() {
+      document.getElementById('cloudModal').classList.add('hidden');
+    }
+
+    function copyAppsScriptCode() {
+      const codeBox = document.getElementById('appsScriptCodeBox');
+      if (!codeBox) return;
+      codeBox.select();
+      codeBox.setSelectionRange(0, 99999);
+      try {
+        document.execCommand('copy');
+        showToast('已複製 Google Apps Script 程式碼！', 'success');
+      } catch (e) {
+        showToast('複製失敗，請手動全選程式碼複製', 'warning');
+      }
+    }
+
+    function copyBoundShareUrl() {
+      const shareInput = document.getElementById('boundShareUrlInput');
+      if (!shareInput) return;
+      shareInput.select();
+      shareInput.setSelectionRange(0, 99999);
+      try {
+        document.execCommand('copy');
+        showToast('已複製問卷發放連結！', 'success');
+      } catch (e) {
+        showToast('複製失敗，請手動複製網址列內容', 'warning');
+      }
+    }
+
+    // ==================== 1. 問卷題庫結構定義 ====================
+    const SURVEY_SECTIONS = [
+      {
+        id: 'sec-basic',
+        badge: '基本資訊',
+        title: '〔基本資訊〕',
+        subtitle: '協助我們了解您的年資背景、負責學制科目與業務接觸程度',
+        questions: [
+          {
+            id: 'q1',
+            number: 1,
+            title: '你目前到職多久了？',
+            type: 'radio',
+            options: [
+              { label: '3 個月以下' },
+              { label: '3～6 個月' },
+              { label: '6～12 個月' },
+              { label: '12～24 個月' }
+            ]
+          },
+          {
+            id: 'q2',
+            number: 2,
+            title: '你目前主要負責或支援哪些科目組別？',
+            type: 'checkbox',
+            options: [
+              { label: '國小組主科（英語、國語、數學、自然、社會）' },
+              { label: '國小組副科（綜合、藝術、健體）' },
+              { label: '國中組主科（國文、數學、自然、社會）' },
+              { label: '國中組副科（綜合、藝術、科技、健體）' },
+              { label: '高中組' },
+              { label: '其他科目／組別（請填寫）：', hasText: true, placeholder: '請輸入負責或支援的科目／組別' }
+            ]
+          },
+          {
+            id: 'q3',
+            number: 3,
+            title: '你目前主要「接觸」的業務範圍有哪些？',
+            type: 'checkbox',
+            options: [
+              { label: '送製相關（封面、內頁、基本流程與系統等）' },
+              { label: '送審相關（進稿、校對、基本流程等）' },
+              { label: '外發插畫（內部／外部基本流程、請款等）' },
+              { label: '外發稿件（內部／外部基本流程、請款等）' },
+              { label: '數位資源庫／其他行政與檔案管理' }
+            ]
+          },
+          {
+            id: 'q4',
+            number: 4,
+            title: '你目前主要「熟悉」的業務範圍有哪些？',
+            type: 'checkbox',
+            options: [
+              { label: '送製相關（封面、內頁、基本流程與系統等）' },
+              { label: '送審相關（進稿、校對、基本流程等）' },
+              { label: '外發插畫（內部／外部基本流程、請款等）' },
+              { label: '外發稿件（內部／外部基本流程、請款等）' },
+              { label: '數位資源庫／其他行政與檔案管理' }
+            ]
+          }
+        ]
+      },
+      {
+        id: 'sec-part1',
+        badge: '第一部分',
+        title: '〔第一部分：名詞、行政、系統與表單——哪裡最容易搞混？〕',
+        subtitle: '盤點前期基礎版最需要優先釐清的專有名詞、系統操作與表單規範',
+        questions: [
+          {
+            id: 'q5',
+            number: 5,
+            title: '以下哪些「名詞與組織資訊」是你剛入職時花最多時間搞懂，或至今仍偶爾混淆的？',
+            type: 'checkbox',
+            options: [
+              { label: '「送審」與「送製」的意思、時機與基本差別' },
+              { label: '「成書／樣書／抽印本／審本」等書籍名詞或版本型態的差別' },
+              { label: '研發處各科目有哪些、美編部組織分工與各組職責' },
+              { label: '遇到行政或流程問題時，該找哪位窗口或組別詢問' },
+              { label: '其他（請簡述）：', hasText: true, placeholder: '請簡述其他容易混淆的名詞或組織資訊' }
+            ]
+          },
+          {
+            id: 'q6',
+            number: 6,
+            title: '以下哪些「行政、系統、表單與檔案基礎事項」最容易卡住或犯錯？',
+            type: 'checkbox',
+            options: [
+              { label: '員編、Flow 系統（出勤調整單、出版單等）、工作日誌的使用方式與規定' },
+              { label: '軟體與設備環境設定（Adobe 軟體、字體、印表機／事務機、書背計算機、條碼機、Acrobat 等）' },
+              { label: '教科書尺寸標準與基本規格要去哪裡查' },
+              { label: '稿袋及各類表單用途（A、B、C 表單、請款單等，搞不清楚什麼情況要用哪張單）' },
+              { label: '檔案命名規則、版本怎麼存、要備份或上傳到哪裡' },
+              { label: '數位資源庫分類與編號規則（成書／樣書／審本、備課資料庫、歷年編號）' }
+            ]
+          },
+          {
+            id: 'q7',
+            number: 7,
+            title: '針對上述「系統、表單、設備與行政資訊」，你覺得手冊最需要提供哪種查閱方式？',
+            type: 'checkbox',
+            options: [
+              { label: '截圖步驟教學（按哪裡、填哪一欄）' },
+              { label: '「什麼情境該用哪張表單／哪個系統／找哪個窗口」的對照表' },
+              { label: '常見基礎錯誤／容易退件或重工的提醒' },
+              { label: '檔案命名、編號與歸檔範例' }
+            ]
+          }
+        ]
+      },
+      {
+        id: 'sec-part2',
+        badge: '第二部分',
+        title: '〔第二部分：基本流程與各科目組別——哪裡需要釐清或補強？〕',
+        subtitle: '找出四大業務通用流程的盲點，以及五大科目組別的專屬差異與缺漏',
+        questions: [
+          {
+            id: 'q8',
+            number: 8,
+            title: '在了解「送製、送審、外發插畫、外發稿件」的基本行政與作業流程時，你覺得哪些地方最容易搞混或需要反覆確認？',
+            type: 'checkbox',
+            options: [
+              { label: '各項業務的「基本流程順序」與內部／外部行政分工' },
+              { label: '進稿、校對、送印／送審或外發請款等階段的「基本交接與填單規定」' },
+              { label: '各項流程之間的差別（例如：什麼情況走送審、什麼情況走送製、外發基本流程怎麼跑）' },
+              { label: '目前覺得基本流程還算清楚', exclusive: true },
+              { label: '目前只參與部分流程（請列出）：', hasText: true, placeholder: '僅需填流程名稱，例如：送製、送審、外發插畫' }
+            ]
+          },
+          {
+            id: 'q9',
+            number: 9,
+            title: '就你所屬或接觸的「科目組別」而言，目前的行政與作業流程是否有哪些「需要強化」或「尚未寫清楚／缺漏」的地方？',
+            type: 'checkbox',
+            options: [
+              { label: '該科目組別特有的流程步驟、特殊規定或與一般流程不一樣的地方' },
+              { label: '該科目組別常用的表單、外發基本流程或請款細節' },
+              { label: '該科目組別的檔案整理、歷年資料交接或數位資源庫歸檔／編號習慣' },
+              { label: '該科目組別的聯絡窗口資訊' },
+              { label: '目前覺得大致足夠，沒有明顯缺漏', exclusive: true }
+            ]
+          },
+          {
+            id: 'q10',
+            number: 10,
+            title: '承上題，請具體說明「哪個科目組別」有什麼流程需要強化、缺漏，或與通用流程不一樣的地方？',
+            type: 'dual_text',
+            tag: '簡答，若無可填「無」',
+            fields: [
+              { key: 'subject', label: '科目／組別：', placeholder: '例如：國小自然、國中數學、高中組（若無可填「無」）' },
+              { key: 'detail', label: '具體說明：', placeholder: '請具體說明該組別需要補充或與通用流程不同之處' }
+            ]
+          },
+          {
+            id: 'q11',
+            number: 11,
+            title: '回想你剛開始查資料或跑基本行政／流程時，最常卡住、或最常需要重複問人的基本問題是什麼？',
+            type: 'triple_lines',
+            tag: '簡答，1～3 句即可',
+            placeholders: [
+              '第 1 句：例如剛入職時不確定哪種狀況要開出版單或填哪種稿袋…',
+              '第 2 句（選填）：可補充其他常問的問題…',
+              '第 3 句（選填）：可補充其他常問的問題…'
+            ]
+          }
+        ]
+      },
+      {
+        id: 'sec-part3',
+        badge: '第三部分',
+        title: '〔第三部分：前期手冊的查閱方式與大綱調整建議〕',
+        subtitle: '協助我們決定最直覺、不重複的手冊架構與收錄範圍',
+        questions: [
+          {
+            id: 'q12',
+            number: 12,
+            title: '既然這份前期手冊主要是「讓新人自己查資料的工具書」，你覺得怎麼編排最不容易重複、也最好查？',
+            type: 'radio',
+            options: [
+              {
+                label: '共用基礎＋各類差異',
+                desc: '先寫「大家都一樣的行政／系統／表單／命名／基本流程」，不同類型（送製、送審、外發）只寫「差異與注意事項」'
+              },
+              {
+                label: '依「入職初期準備 vs. 日常作業流程」分層',
+                desc: '先分「剛報到要做的設定」與「平常做稿的作業流程」，再依主題往下查閱'
+              },
+              {
+                label: '依四大業務各自獨立成篇',
+                desc: '送製、送審、外發插畫、外發稿件各自寫完整流程，想查哪一項直接整包看'
+              },
+              {
+                label: '其他建議：',
+                hasText: true,
+                placeholder: '請填寫您認為更好查閱的編排方式'
+              }
+            ]
+          },
+          {
+            id: 'q13',
+            number: 13,
+            title: '針對本次前期手冊預計收錄的五大項目（核心名詞與組織、行政與系統操作、表單與檔案規範、四大業務基本流程、數位資源庫與聯絡窗口），你認為哪些可以「簡化或合併」，以及還有哪些「一定要補上」的內容？',
+            type: 'dual_text',
+            tag: '簡答',
+            fields: [
+              { key: 'simplify', label: '可簡化／合併：', placeholder: '請填寫可精簡或合併的章節項目（若無可填「無」）' },
+              { key: 'mustAdd', label: '一定要補上：', placeholder: '請填寫手冊中絕對不能遺漏的實用資訊' }
+            ]
+          }
+        ]
+      }
+    ];
+
+    const DRAFT_STORAGE_KEY = 'art_editor_handbook_survey_draft_v2';
+    let statsRecords = [];
+
+    // ==================== 2. 動態渲染問卷題目 ====================
+    function buildQuestionCardHTML(q) {
+      let badgeText = '可複選';
+      if (q.type === 'radio') badgeText = '單選';
+      else if (q.tag) badgeText = q.tag;
+
+      let bodyHTML = '';
+
+      if (q.type === 'radio' || q.type === 'checkbox') {
+        const inputType = q.type;
+        const hasDescriptions = q.options.some((o) => Boolean(o.desc));
+        bodyHTML = `<div class="space-y-2.5 mt-4">` + q.options.map((opt, idx) => {
+          const optId = `${q.id}_opt_${idx}`;
+          const textId = `${q.id}_text_${idx}`;
+          const iconClass = inputType === 'radio' ? 'fa-regular fa-circle' : 'fa-regular fa-square';
+          const titleClass = hasDescriptions
+            ? 'option-text text-sm sm:text-[15px] font-bold text-navy leading-snug block'
+            : 'option-text text-sm sm:text-[15px] font-medium text-ink leading-snug block';
+          return `
+            <div id="card_${optId}" class="option-card rounded-xl border border-stone-200 bg-white px-4 py-3 cursor-pointer"
+                 onclick="toggleOptionCard('${q.id}', ${idx}, '${inputType}', ${Boolean(opt.exclusive)})">
+              <!-- 使用 items-center 垂直置中對齊圈選框／核取方塊與右側文字區塊 -->
+              <div class="flex items-center gap-3">
+                <input type="${inputType}" name="${q.id}" id="${optId}" value="${idx}" class="hidden" />
+                <span class="w-5 h-5 flex items-center justify-center shrink-0">
+                  <i id="icon_${optId}" class="${iconClass} text-slate-400 text-base leading-none"></i>
+                </span>
+                <div class="flex-1 min-w-0">
+                  <span class="${titleClass}">${opt.label}</span>
+                  ${opt.desc ? `<span class="text-xs text-muted mt-1 block leading-relaxed">${opt.desc}</span>` : ''}
+                </div>
+              </div>
+              <!-- 將補充文字輸入框獨立置於下方並縮排 pl-8（對齊文字起點），避免拉偏左側圖示垂直置中位置 -->
+              ${opt.hasText ? `
+                <div class="mt-2 pl-8">
+                  <input type="text" id="${textId}" placeholder="${opt.placeholder || '請填寫說明...'}"
+                    onclick="event.stopPropagation()"
+                    oninput="onOptionTextInput('${q.id}', ${idx}, '${inputType}')"
+                    class="w-full text-sm bg-stone-50 focus:bg-white border border-stone-300 rounded-lg px-3 py-1.5 text-ink focus:outline-none focus:border-navy focus:ring-2 focus:ring-navy/15" />
+                </div>
+              ` : ''}
+            </div>
+          `;
+        }).join('') + `</div>`;
+      } else if (q.type === 'dual_text') {
+        bodyHTML = `<div class="space-y-3.5 mt-4">` + q.fields.map((f) => `
+          <div>
+            <label for="${q.id}_${f.key}" class="block text-sm font-bold text-ink mb-1.5">${f.label}</label>
+            <input type="text" id="${q.id}_${f.key}" placeholder="${f.placeholder}" oninput="onFieldChange()"
+              class="w-full text-sm bg-stone-50/70 focus:bg-white border border-stone-300 rounded-xl px-3.5 py-2.5 text-ink focus:outline-none focus:border-navy focus:ring-2 focus:ring-navy/15 transition" />
+          </div>
+        `).join('') + `</div>`;
+      } else if (q.type === 'triple_lines') {
+        const nums = ['①', '②', '③'];
+        bodyHTML = `<div class="space-y-2.5 mt-4">` + q.placeholders.map((ph, idx) => `
+          <div class="flex items-center gap-2.5">
+            <span class="text-sm font-bold text-navy shrink-0">${nums[idx]}</span>
+            <input type="text" id="${q.id}_line_${idx}" placeholder="${ph}" oninput="onFieldChange()"
+              class="flex-1 min-w-0 text-sm bg-stone-50/70 focus:bg-white border border-stone-300 rounded-xl px-3.5 py-2.5 text-ink focus:outline-none focus:border-navy focus:ring-2 focus:ring-navy/15 transition" />
+          </div>
+        `).join('') + `</div>`;
+      }
+
+      return `
+        <div class="bg-white rounded-2xl border border-borderWarm p-5 sm:p-6 shadow-xs">
+          <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-2 sm:gap-3">
+            <h3 class="question-title text-base sm:text-[17px] font-bold text-ink leading-relaxed">
+              <span class="inline text-navy font-extrabold mr-1.5">${q.number}.</span>${q.title}
+            </h3>
+            <span class="badge-nowrap self-start text-xs font-semibold px-2.5 py-0.5 rounded-full bg-stone-100 text-slate-600 border border-stone-200 sm:mt-0.5">
+              ${badgeText}
+            </span>
+          </div>
+          ${bodyHTML}
+        </div>
+      `;
+    }
+
+    function renderSurvey() {
+      const basicContainer = document.getElementById('basicQuestionsContainer');
+      const mainContainer = document.getElementById('questionsContainer');
+      if (!basicContainer || !mainContainer) return;
+
+      const basicSec = SURVEY_SECTIONS.find((s) => s.id === 'sec-basic');
+      if (basicSec) {
+        basicContainer.innerHTML = basicSec.questions.map((q) => buildQuestionCardHTML(q)).join('');
+      }
+
+      const otherSections = SURVEY_SECTIONS.filter((s) => s.id !== 'sec-basic');
+      mainContainer.innerHTML = otherSections.map((sec) => `
+        <section id="${sec.id}" class="scroll-mt-28 space-y-4">
+          <div class="px-1 pt-2 border-b-2 border-navy/15 pb-2.5 space-y-1">
+            <span class="block text-xs font-bold text-amberAccent tracking-wider">${sec.badge}</span>
+            <h2 class="text-lg sm:text-xl font-extrabold text-navy">${sec.title}</h2>
+            <p class="text-xs text-muted">${sec.subtitle}</p>
+          </div>
+          <div class="space-y-4">
+            ${sec.questions.map((q) => buildQuestionCardHTML(q)).join('')}
+          </div>
+        </section>
+      `).join('');
+    }
+
+    // ==================== 3. 選項互動與驗證邏輯 ====================
+    function getQuestionById(qId) {
+      for (const sec of SURVEY_SECTIONS) {
+        const found = sec.questions.find((q) => q.id === qId);
+        if (found) return found;
+      }
+      return null;
+    }
+
+    function syncQuestionCardVisuals(qId) {
+      const q = getQuestionById(qId);
+      if (!q || (q.type !== 'radio' && q.type !== 'checkbox')) return;
+
+      q.options.forEach((opt, idx) => {
+        const optId = `${qId}_opt_${idx}`;
+        const input = document.getElementById(optId);
+        const card = document.getElementById(`card_${optId}`);
+        const icon = document.getElementById(`icon_${optId}`);
+        if (!input || !card || !icon) return;
+
+        if (input.checked) {
+          card.classList.add('selected');
+          icon.className = q.type === 'radio'
+            ? 'fa-solid fa-circle-dot text-navy text-base leading-none'
+            : 'fa-solid fa-square-check text-navy text-base leading-none';
+        } else {
+          card.classList.remove('selected');
+          icon.className = q.type === 'radio'
+            ? 'fa-regular fa-circle text-slate-400 text-base leading-none'
+            : 'fa-regular fa-square text-slate-400 text-base leading-none';
+        }
+      });
+    }
+
+    function toggleOptionCard(qId, idx, type, isExclusive) {
+      const q = getQuestionById(qId);
+      if (!q) return;
+      const targetInput = document.getElementById(`${qId}_opt_${idx}`);
+      if (!targetInput) return;
+
+      if (type === 'radio') {
+        q.options.forEach((_, i) => {
+          const inp = document.getElementById(`${qId}_opt_${i}`);
+          if (inp) inp.checked = (i === idx);
+        });
+      } else {
+        targetInput.checked = !targetInput.checked;
+        if (targetInput.checked) {
+          if (isExclusive) {
+            q.options.forEach((_, i) => {
+              if (i !== idx) {
+                const inp = document.getElementById(`${qId}_opt_${i}`);
+                if (inp) inp.checked = false;
+              }
+            });
+          } else {
+            q.options.forEach((opt, i) => {
+              if (opt.exclusive) {
+                const inp = document.getElementById(`${qId}_opt_${i}`);
+                if (inp) inp.checked = false;
+              }
+            });
+          }
+        }
+      }
+
+      syncQuestionCardVisuals(qId);
+
+      if (targetInput.checked && q.options[idx] && q.options[idx].hasText) {
+        const textEl = document.getElementById(`${qId}_text_${idx}`);
+        if (textEl) textEl.focus();
+      }
+
+      onFieldChange();
+    }
+
+    function onOptionTextInput(qId, idx, type) {
+      const q = getQuestionById(qId);
+      const textEl = document.getElementById(`${qId}_text_${idx}`);
+      const targetInput = document.getElementById(`${qId}_opt_${idx}`);
+      if (!q || !textEl || !targetInput) return;
+
+      if (textEl.value.trim().length > 0 && !targetInput.checked) {
+        if (type === 'radio') {
+          q.options.forEach((_, i) => {
+            const inp = document.getElementById(`${qId}_opt_${i}`);
+            if (inp) inp.checked = (i === idx);
+          });
+        } else {
+          targetInput.checked = true;
+          q.options.forEach((opt, i) => {
+            if (opt.exclusive) {
+              const inp = document.getElementById(`${qId}_opt_${i}`);
+              if (inp) inp.checked = false;
+            }
+          });
+        }
+        syncQuestionCardVisuals(qId);
+      }
+      onFieldChange();
+    }
+
+    function onMetaInput(fieldId) {
+      const input = document.getElementById(fieldId);
+      const err = document.getElementById(`${fieldId}Error`);
+      if (input && input.value.trim() !== '') {
+        input.classList.remove('border-rose-500', 'ring-2', 'ring-rose-200', 'bg-rose-50/40');
+        input.classList.add('border-stone-300');
+        if (err) err.classList.add('hidden');
+      }
+      onFieldChange();
+    }
+
+    function validateRequiredFields() {
+      const requiredIds = ['empId', 'empName'];
+      let firstInvalid = null;
+
+      requiredIds.forEach((id) => {
+        const input = document.getElementById(id);
+        const err = document.getElementById(`${id}Error`);
+        if (!input) return;
+
+        if (input.value.trim() === '') {
+          input.classList.remove('border-stone-300');
+          input.classList.add('border-rose-500', 'ring-2', 'ring-rose-200', 'bg-rose-50/40');
+          if (err) err.classList.remove('hidden');
+          if (!firstInvalid) firstInvalid = input;
+        } else {
+          input.classList.remove('border-rose-500', 'ring-2', 'ring-rose-200', 'bg-rose-50/40');
+          input.classList.add('border-stone-300');
+          if (err) err.classList.add('hidden');
+        }
+      });
+
+      if (firstInvalid) {
+        showToast('請先填寫必填的「員編」與「姓名」再送出', 'warning');
+        firstInvalid.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        setTimeout(() => firstInvalid.focus(), 250);
+        return false;
+      }
+      return true;
+    }
+
+    // ==================== 4. 資料收集、進度計算與自動暫存 ====================
+    function collectFormState() {
+      const empId = (document.getElementById('empId')?.value || '').trim();
+      const empName = (document.getElementById('empName')?.value || '').trim();
+      const answers = {};
+
+      SURVEY_SECTIONS.forEach((sec) => {
+        sec.questions.forEach((q) => {
+          if (q.type === 'radio' || q.type === 'checkbox') {
+            const selected = [];
+            const texts = {};
+            q.options.forEach((opt, idx) => {
+              const inp = document.getElementById(`${q.id}_opt_${idx}`);
+              if (inp && inp.checked) selected.push(idx);
+              if (opt.hasText) {
+                const txt = document.getElementById(`${q.id}_text_${idx}`);
+                if (txt && txt.value.trim() !== '') {
+                  texts[idx] = txt.value.trim();
+                }
+              }
+            });
+            answers[q.id] = { selected, texts };
+          } else if (q.type === 'dual_text') {
+            const obj = {};
+            q.fields.forEach((f) => {
+              const el = document.getElementById(`${q.id}_${f.key}`);
+              obj[f.key] = el ? el.value.trim() : '';
+            });
+            answers[q.id] = obj;
+          } else if (q.type === 'triple_lines') {
+            answers[q.id] = [0, 1, 2].map((idx) => {
+              const el = document.getElementById(`${q.id}_line_${idx}`);
+              return el ? el.value.trim() : '';
+            });
+          }
+        });
+      });
+
+      return { empId, empName, answers };
+    }
+
+    function isQuestionAnswered(q, ans) {
+      if (!ans) return false;
+      if (q.type === 'radio' || q.type === 'checkbox') {
+        return Array.isArray(ans.selected) && ans.selected.length > 0;
+      }
+      if (q.type === 'dual_text') {
+        return Object.values(ans).some((v) => typeof v === 'string' && v.trim() !== '');
+      }
+      if (q.type === 'triple_lines') {
+        return Array.isArray(ans) && ans.some((v) => typeof v === 'string' && v.trim() !== '');
+      }
+      return false;
+    }
+
+    function updateProgress() {
+      const state = collectFormState();
+      let completed = 0;
+      const total = 15; // 員編 + 姓名 + 13 題
+
+      if (state.empId !== '') completed++;
+      if (state.empName !== '') completed++;
+
+      SURVEY_SECTIONS.forEach((sec) => {
+        sec.questions.forEach((q) => {
+          if (isQuestionAnswered(q, state.answers[q.id])) completed++;
+        });
+      });
+
+      const pct = Math.round((completed / total) * 100);
+      const bar = document.getElementById('progressBar');
+      const text = document.getElementById('progressText');
+      if (bar) bar.style.width = `${pct}%`;
+      if (text) text.textContent = `${completed} / ${total} 項`;
+    }
+
+    function saveDraft() {
+      try {
+        const state = collectFormState();
+        localStorage.setItem(DRAFT_STORAGE_KEY, JSON.stringify(state));
+        const badge = document.getElementById('draftStatusBadge');
+        if (badge) badge.classList.remove('hidden');
+      } catch (e) {}
+    }
+
+    function loadDraft() {
+      try {
+        const raw = localStorage.getItem(DRAFT_STORAGE_KEY);
+        if (!raw) return;
+        const state = JSON.parse(raw);
+        if (state.empId && document.getElementById('empId')) {
+          document.getElementById('empId').value = state.empId;
+        }
+        if (state.empName && document.getElementById('empName')) {
+          document.getElementById('empName').value = state.empName;
+        }
+        if (state.answers) {
+          SURVEY_SECTIONS.forEach((sec) => {
+            sec.questions.forEach((q) => {
+              const ans = state.answers[q.id];
+              if (!ans) return;
+              if (q.type === 'radio' || q.type === 'checkbox') {
+                (ans.selected || []).forEach((idx) => {
+                  const inp = document.getElementById(`${q.id}_opt_${idx}`);
+                  if (inp) inp.checked = true;
+                });
+                if (ans.texts) {
+                  Object.keys(ans.texts).forEach((idx) => {
+                    const txt = document.getElementById(`${q.id}_text_${idx}`);
+                    if (txt) txt.value = ans.texts[idx];
+                  });
+                }
+                syncQuestionCardVisuals(q.id);
+              } else if (q.type === 'dual_text') {
+                q.fields.forEach((f) => {
+                  const el = document.getElementById(`${q.id}_${f.key}`);
+                  if (el && ans[f.key]) el.value = ans[f.key];
+                });
+              } else if (q.type === 'triple_lines' && Array.isArray(ans)) {
+                ans.forEach((val, idx) => {
+                  const el = document.getElementById(`${q.id}_line_${idx}`);
+                  if (el && val) el.value = val;
+                });
+              }
+            });
+          });
+        }
+      } catch (e) {}
+    }
+
+    function onFieldChange() {
+      updateProgress();
+      saveDraft();
+    }
+
+    function openResetModal() {
+      const modal = document.getElementById('resetConfirmModal');
+      if (modal) modal.classList.remove('hidden');
+    }
+
+    function closeResetModal() {
+      const modal = document.getElementById('resetConfirmModal');
+      if (modal) modal.classList.add('hidden');
+    }
+
+    function executeResetSurvey() {
+      closeResetModal();
+
+      // 1. 清空員編與姓名及錯誤提示
+      ['empId', 'empName'].forEach((id) => {
+        const input = document.getElementById(id);
+        const err = document.getElementById(`${id}Error`);
+        if (input) {
+          input.value = '';
+          input.classList.remove('border-rose-500', 'ring-2', 'ring-rose-200', 'bg-rose-50/40');
+          input.classList.add('border-stone-300');
+        }
+        if (err) err.classList.add('hidden');
+      });
+
+      // 2. 清空所有題目作答狀態與視覺樣式
+      SURVEY_SECTIONS.forEach((sec) => {
+        sec.questions.forEach((q) => {
+          if (q.type === 'radio' || q.type === 'checkbox') {
+            q.options.forEach((opt, idx) => {
+              const inp = document.getElementById(`${q.id}_opt_${idx}`);
+              if (inp) inp.checked = false;
+              if (opt.hasText) {
+                const txt = document.getElementById(`${q.id}_text_${idx}`);
+                if (txt) txt.value = '';
+              }
+            });
+            syncQuestionCardVisuals(q.id);
+          } else if (q.type === 'dual_text') {
+            q.fields.forEach((f) => {
+              const el = document.getElementById(`${q.id}_${f.key}`);
+              if (el) el.value = '';
+            });
+          } else if (q.type === 'triple_lines') {
+            [0, 1, 2].forEach((idx) => {
+              const el = document.getElementById(`${q.id}_line_${idx}`);
+              if (el) el.value = '';
+            });
+          }
+        });
+      });
+
+      // 3. 清除瀏覽器本機暫存草稿
+      try {
+        localStorage.removeItem(DRAFT_STORAGE_KEY);
+      } catch (e) {}
+
+      // 4. 隱藏送出結果面板與暫存徽章、重算進度條並回到頁面頂端
+      const resultSec = document.getElementById('resultSection');
+      if (resultSec) resultSec.classList.add('hidden');
+      const draftBadge = document.getElementById('draftStatusBadge');
+      if (draftBadge) draftBadge.classList.add('hidden');
+
+      updateProgress();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      showToast('已一鍵清空所有填寫內容！', 'info');
+    }
+
+    function formatQuestionValue(q, ans) {
+      if (!ans) return '';
+      if (q.type === 'radio' || q.type === 'checkbox') {
+        const items = (ans.selected || []).map((idx) => {
+          const opt = q.options[idx];
+          if (!opt) return '';
+          if (opt.hasText) {
+            const extra = ans.texts && ans.texts[idx] ? ans.texts[idx] : '';
+            return extra ? `${opt.label} ${extra}` : opt.label.replace(/：$/, '');
+          }
+          return opt.label;
+        }).filter(Boolean);
+        return items.join('；');
+      }
+      if (q.type === 'dual_text') {
+        return q.fields
+          .map((f) => (ans[f.key] ? `${f.label}${ans[f.key]}` : ''))
+          .filter(Boolean)
+          .join(' ｜ ');
+      }
+      if (q.type === 'triple_lines') {
+        const nums = ['①', '②', '③'];
+        return (ans || [])
+          .map((val, idx) => (val ? `${nums[idx]} ${val}` : ''))
+          .filter(Boolean)
+          .join(' ／ ');
+      }
+      return '';
+    }
+
+    async function generateSubmissionResult() {
+      if (!validateRequiredFields()) return;
+
+      const state = collectFormState();
+      const submittedAt = new Date().toLocaleString('zh-TW', { hour12: false });
+
+      const formattedAnswers = {};
+      SURVEY_SECTIONS.forEach((sec) => {
+        sec.questions.forEach((q) => {
+          formattedAnswers[q.id] = formatQuestionValue(q, state.answers[q.id]);
+        });
+      });
+
+      const webhookUrl = getActiveSheetWebhookUrl();
+      const submitBtn = document.getElementById('submitSurveyBtn');
+      const submitBtnText = document.getElementById('submitBtnText');
+      const cloudBanner = document.getElementById('cloudSyncSuccessBanner');
+      const headerTitle = document.getElementById('resultHeaderTitle');
+      const headerDesc = document.getElementById('resultHeaderDesc');
+
+      if (webhookUrl) {
+        if (submitBtn) submitBtn.disabled = true;
+        if (submitBtnText) submitBtnText.textContent = '正在自動傳送至 Google 試算表...';
+
+        const flatSheetPayload = {
+          submittedAt,
+          empId: state.empId,
+          empName: state.empName,
+          ...formattedAnswers
+        };
+
+        try {
+          await fetch(webhookUrl, {
+            method: 'POST',
+            mode: 'no-cors',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify(flatSheetPayload)
+          });
+
+          cloudBanner.classList.remove('hidden');
+          headerTitle.textContent = '感謝您的填寫！問卷已成功送出';
+          headerDesc.textContent = '您的填答資料已自動寫入部門 Google 試算表，感謝您協助完善美編部新人訓練手冊。';
+          showToast('已自動傳送並寫入 Google 試算表！', 'success');
+        } catch (err) {
+          cloudBanner.classList.add('hidden');
+          headerTitle.textContent = '雲端傳送連線異常，請稍後再試';
+          headerDesc.textContent = '請確認網路連線正常後重新點擊「送出問卷」，或聯繫負責彙整的同仁協助確認。';
+          showToast('雲端傳送未成功，請確認網路連線後重新送出', 'warning');
+        } finally {
+          if (submitBtn) submitBtn.disabled = false;
+          if (submitBtnText) submitBtnText.textContent = '送出問卷';
+        }
+      } else {
+        cloudBanner.classList.add('hidden');
+        headerTitle.textContent = '感謝您的填寫！問卷已完成送出';
+        headerDesc.textContent = '感謝您協助提供寶貴經驗，作為美編部新人訓練手冊編修參考。';
+        showToast('問卷已完成送出！', 'success');
+      }
+
+      const resultSec = document.getElementById('resultSection');
+      resultSec.classList.remove('hidden');
+      resultSec.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    // ==================== 5. 分頁切換與提示訊息 ====================
+    function switchTab(tab) {
+      const surveyView = document.getElementById('surveyView');
+      const statsView = document.getElementById('statsView');
+      const surveyNavBar = document.getElementById('surveyNavBar');
+      const tabSurveyBtn = document.getElementById('tabSurveyBtn');
+      const tabStatsBtn = document.getElementById('tabStatsBtn');
+
+      if (tab === 'survey') {
+        surveyView.classList.remove('hidden');
+        statsView.classList.add('hidden');
+        surveyNavBar.classList.remove('hidden');
+        if (tabSurveyBtn) tabSurveyBtn.className = 'px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition bg-navy text-white shadow-sm flex items-center gap-1.5 whitespace-nowrap shrink-0';
+        if (tabStatsBtn) tabStatsBtn.className = 'px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition text-muted hover:text-ink flex items-center gap-1.5 whitespace-nowrap shrink-0';
+      } else {
+        surveyView.classList.add('hidden');
+        statsView.classList.remove('hidden');
+        surveyNavBar.classList.add('hidden');
+        if (tabStatsBtn) tabStatsBtn.className = 'px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition bg-navy text-white shadow-sm flex items-center gap-1.5 whitespace-nowrap shrink-0';
+        if (tabSurveyBtn) tabSurveyBtn.className = 'px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition text-muted hover:text-ink flex items-center gap-1.5 whitespace-nowrap shrink-0';
+      }
+    }
+
+    let toastTimer = null;
+    function showToast(message, type = 'success') {
+      const banner = document.getElementById('toastBanner');
+      const icon = document.getElementById('toastIcon');
+      const msgEl = document.getElementById('toastMessage');
+      if (!banner || !icon || !msgEl) return;
+
+      msgEl.textContent = message;
+      if (type === 'warning') {
+        icon.className = 'fa-solid fa-triangle-exclamation text-amber-400 shrink-0';
+      } else if (type === 'info') {
+        icon.className = 'fa-solid fa-circle-info text-sky-400 shrink-0';
+      } else {
+        icon.className = 'fa-solid fa-circle-check text-emerald-400 shrink-0';
+      }
+
+      banner.classList.remove('hidden');
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        banner.classList.add('hidden');
+      }, 3200);
+    }
+
+    // ==================== 6. 問卷彙整檢視器（支援 CSV / JSON） ====================
+    function parseCSVLine(line) {
+      const result = [];
+      let current = '';
+      let inQuotes = false;
+      for (let i = 0; i < line.length; i++) {
+        const ch = line[i];
+        if (ch === '"') {
+          if (inQuotes && line[i + 1] === '"') {
+            current += '"';
+            i++;
+          } else {
+            inQuotes = !inQuotes;
+          }
+        } else if (ch === ',' && !inQuotes) {
+          result.push(current.trim());
+          current = '';
+        } else {
+          current += ch;
+        }
+      }
+      result.push(current.trim());
+      return result;
+    }
+
+    function parseCSVContent(text) {
+      const cleanText = text.replace(/^\uFEFF/, '');
+      const lines = cleanText.split(/\r?\n/).filter((l) => l.trim() !== '');
+      if (lines.length < 2) return [];
+
+      const headers = parseCSVLine(lines[0]);
+      const records = [];
+
+      for (let r = 1; r < lines.length; r++) {
+        const cols = parseCSVLine(lines[r]);
+        const rec = { empId: '', empName: '', answers: {} };
+        headers.forEach((h, idx) => {
+          const val = cols[idx] || '';
+          if (h.includes('員編')) rec.empId = val;
+          else if (h.includes('姓名')) rec.empName = val;
+          else {
+            const match = h.match(/^(\d+)\./);
+            if (match) {
+              rec.answers[`q${match[1]}`] = val;
+            }
+          }
+        });
+        if (rec.empId || rec.empName || Object.keys(rec.answers).length > 0) {
+          records.push(rec);
+        }
+      }
+      return records;
+    }
+
+    async function handleStatsFileUpload(event) {
+      const files = Array.from(event.target.files || []);
+      if (files.length === 0) return;
+
+      let addedCount = 0;
+      for (const file of files) {
+        try {
+          const content = await file.text();
+          if (file.name.toLowerCase().endsWith('.json')) {
+            const parsed = JSON.parse(content);
+            const list = Array.isArray(parsed) ? parsed : [parsed];
+            list.forEach((item) => {
+              if (item && item.answers) {
+                statsRecords.push(item);
+                addedCount++;
+              }
+            });
+          } else if (file.name.toLowerCase().endsWith('.csv')) {
+            const rows = parseCSVContent(content);
+            rows.forEach((r) => {
+              statsRecords.push(r);
+              addedCount++;
+            });
+          }
+        } catch (err) {
+          showToast(`檔案 ${file.name} 解析失敗，請確認格式`, 'warning');
+        }
+      }
+
+      event.target.value = '';
+      if (addedCount > 0) {
+        renderStatsDashboard();
+        showToast(`成功匯入 ${addedCount} 筆問卷資料！`, 'success');
+      }
+    }
+
+    function loadDemoStats() {
+      statsRecords = [
+        {
+          empId: 'H10241',
+          empName: '林小美',
+          answers: {
+            q1: '1～3 個月',
+            q2: '國小組主科（英語、國語、數學、自然、社會）',
+            q3: '送製相關（封面、內頁、基本流程與系統等）；送審相關（進稿、校對、基本流程等）',
+            q4: '送製相關（封面、內頁、基本流程與系統等）',
+            q5: '「送審」與「送製」的意思、時機與基本差別；「成書／樣書／抽印本／審本」等書籍名詞或版本型態的差別',
+            q6: '稿袋及各類表單用途（A、B、C 表單、請款單等，搞不清楚什麼情況要用哪張單）；檔案命名規則、版本怎麼存、要備份或上傳到哪裡',
+            q7: '「什麼情境該用哪張表單／哪個系統／找哪個窗口」的對照表；檔案命名、編號與歸檔範例',
+            q8: '進稿、校對、送印／送審或外發請款等階段的「基本交接與填單規定」',
+            q9: '該科目組別特有的流程步驟、特殊規定或與一般流程不一樣的地方',
+            q10: '科目／組別：國小自然 ｜ 具體說明：習作與教具附件的送製單填寫方式與一般課本不同',
+            q11: '① 出版單的版次與印次欄位不確定怎麼選 ／ ② 數位資源庫的歷年資料夾命名規則找不到範例',
+            q12: '共用基礎＋各案差異',
+            q13: '可簡化／合併：行政與系統可合併成入職第一週檢核表 ｜ 一定要補上：各科窗口分機對照表'
+          }
+        },
+        {
+          empId: 'H10258',
+          empName: '陳大宇',
+          answers: {
+            q1: '未滿 1 個月',
+            q2: '國中組主科（國文、數學、自然、社會）；國中組副科（綜合、藝術、科技、健體）',
+            q3: '送製相關（封面、內頁、基本流程與系統等）；外發插畫（內部／外部基本流程、請款等）',
+            q4: '數位資源庫／其他行政與檔案管理',
+            q5: '「送審」與「送製」的意思、時機與基本差別；遇到行政或流程問題時，該找哪位窗口或組別詢問',
+            q6: '員編、Flow 系統（出勤調整單、出版單等）、工作日誌的使用方式與規定；稿袋及各類表單用途（A、B、C 表單、請款單等，搞不清楚什麼情況要用哪張單）',
+            q7: '截圖步驟教學（按哪裡、填哪一欄）；「什麼情境該用哪張表單／哪個系統／找哪個窗口」的對照表',
+            q8: '各項業務的「基本流程順序」與內部／外部行政分工；各項流程之間的差別（例如：什麼情況走送審、什麼情況走送製、外發基本流程怎麼跑）',
+            q9: '該科目組別常用的表單、外發基本流程或請款細節',
+            q10: '科目／組別：國中數學 ｜ 具體說明：外發幾何圖形繪製的請款單附件規定需要補充範例',
+            q11: '① 外發插畫請款單要附上哪些單據才不會被退件',
+            q12: '依「入職初期 vs. 接案基本流程」分層',
+            q13: '一定要補上：Flow 系統送簽核的截圖教學'
+          }
+        },
+        {
+          empId: 'H10195',
+          empName: '張雅婷',
+          answers: {
+            q1: '3～6 個月',
+            q2: '高中組',
+            q3: '送審相關（進稿、校對、基本流程等）；外發稿件（內部／外部基本流程、請款等）；數位資源庫／其他行政與檔案管理',
+            q4: '送審相關（進稿、校對、基本流程等）；數位資源庫／其他行政與檔案管理',
+            q5: '研發處各科目有哪些、美編部組織分工與各組職責；遇到行政或流程問題時，該找哪位窗口或組別詢問',
+            q6: '檔案命名規則、版本怎麼存、要備份或上傳到哪裡；數位資源庫分類與編號規則（成書／樣書／審本、備課資料庫、歷年編號）',
+            q7: '常見基礎錯誤／容易退件或重工的提醒；檔案命名、編號與歸檔範例',
+            q8: '進稿、校對、送印／送審或外發請款等階段的「基本交接與填單規定」',
+            q9: '該科目組別特有的流程步驟、特殊規定或與一般流程不一樣的地方；該科目組別的檔案整理、歷年資料交接或數位資源庫歸檔／編號習慣',
+            q10: '科目／組別：高中組 ｜ 具體說明：高中選修與必修的送審時程與編號編碼邏輯與國中小不同',
+            q11: '① 審本與樣書在資源庫上傳路徑不同，剛開始常放錯資料夾',
+            q12: '共用基礎＋各案差異',
+            q13: '一定要補上：高中各科專屬編號對照規則'
+          }
+        },
+        {
+          empId: 'H10212',
+          empName: '王冠廷',
+          answers: {
+            q1: '6～12 個月',
+            q2: '國小組副科（綜合、藝術、健體）',
+            q3: '送製相關（封面、內頁、基本流程與系統等）；外發插畫（內部／外部基本流程、請款等）；外發稿件（內部／外部基本流程、請款等）',
+            q4: '送製相關（封面、內頁、基本流程與系統等）；外發插畫（內部／外部基本流程、請款等）',
+            q5: '「成書／樣書／抽印本／審本」等書籍名詞或版本型態的差別',
+            q6: '軟體與設備環境設定（Adobe 軟體、字體、印表機／事務機、書背計算機、條碼機、Acrobat 等）；稿袋及各類表單用途（A、B、C 表單、請款單等，搞不清楚什麼情況要用哪張單）',
+            q7: '「什麼情境該用哪張表單／哪個系統／找哪個窗口」的對照表；常見基礎錯誤／容易退件或重工的提醒',
+            q8: '目前覺得基本流程還算清楚',
+            q9: '該科目組別常用的表單、外發基本流程或請款細節；該科目組別的聯絡窗口資訊',
+            q10: '科目／組別：國小藝術 ｜ 具體說明：藝術科大量外發插畫與照片授權的結案歸檔步驟建議寫得更細',
+            q11: '① 書背計算機參數與條碼機列印設定沒有寫在手冊裡，每次換電腦都要重問',
+            q12: '共用基礎＋各案差異',
+            q13: '可簡化／合併：基本名詞可做成一頁速查表 ｜ 一定要補上：印表機與條碼機連線設定步驟'
+          }
+        },
+        {
+          empId: 'H10263',
+          empName: '黃詩涵',
+          answers: {
+            q1: '1～3 個月',
+            q2: '國小組主科（英語、國語、數學、自然、社會）；國小組副科（綜合、藝術、健體）',
+            q3: '送製相關（封面、內頁、基本流程與系統等）；送審相關（進稿、校對、基本流程等）',
+            q4: '送審相關（進稿、校對、基本流程等）',
+            q5: '「送審」與「送製」的意思、時機與基本差別；遇到行政或流程問題時，該找哪位窗口或組別詢問',
+            q6: '教科書尺寸標準與基本規格要去哪裡查；稿袋及各類表單用途（A、B、C 表單、請款單等，搞不清楚什麼情況要用哪張單）；檔案命名規則、版本怎麼存、要備份或上傳到哪裡',
+            q7: '截圖步驟教學（按哪裡、填哪一欄）；檔案命名、編號與歸檔範例',
+            q8: '各項流程之間的差別（例如：什麼情況走送審、什麼情況走送製、外發基本流程怎麼跑）',
+            q9: '目前覺得大致足夠，沒有明顯缺漏',
+            q10: '科目／組別：無',
+            q11: '① A/B/C 三種表單到底各自在什麼時間點開立最容易搞錯',
+            q12: '依四大業務線完整獨立',
+            q13: '一定要補上：A、B、C 表單填寫範例圖'
+          }
+        }
+      ];
+      renderStatsDashboard();
+      showToast('已載入 5 份示範問卷統計資料！', 'success');
+    }
+
+    function clearStatsData() {
+      statsRecords = [];
+      document.getElementById('statsMetaBar').classList.add('hidden');
+      document.getElementById('statsDashboard').innerHTML = `
+        <div class="bg-white rounded-2xl border border-borderWarm p-10 text-center text-muted">
+          <i class="fa-solid fa-chart-pie text-4xl text-slate-300 mb-3"></i>
+          <p class="text-base font-bold text-ink">尚未載入問卷資料</p>
+          <p class="text-sm mt-1">請上傳從 Google 試算表匯出的 CSV／JSON 檔案，或點擊右上角「載入示範資料」預覽統計分析畫面。</p>
+        </div>
+      `;
+      showToast('已清空統計資料', 'info');
+    }
+
+    function renderStatsDashboard() {
+      const total = statsRecords.length;
+      if (total === 0) {
+        clearStatsData();
+        return;
+      }
+
+      const metaBar = document.getElementById('statsMetaBar');
+      const totalCountEl = document.getElementById('statsTotalCount');
+      const respListEl = document.getElementById('statsRespondentList');
+      metaBar.classList.remove('hidden');
+      totalCountEl.textContent = total;
+      respListEl.textContent = '填答同仁：' + statsRecords.map((r) => `${r.empName || '未填'}(${r.empId || '-'})`).join('、');
+
+      const dashboard = document.getElementById('statsDashboard');
+      let html = '';
+
+      SURVEY_SECTIONS.forEach((sec) => {
+        sec.questions.forEach((q) => {
+          if (q.type === 'radio' || q.type === 'checkbox') {
+            const counts = q.options.map((opt) => ({
+              label: opt.label.replace(/：$/, ''),
+              count: 0
+            }));
+
+            statsRecords.forEach((rec) => {
+              const valStr = (rec.answers && rec.answers[q.id]) || '';
+              if (!valStr) return;
+              const parts = valStr.split('；').map((s) => s.trim());
+              counts.forEach((c) => {
+                if (parts.some((p) => p.startsWith(c.label))) {
+                  c.count++;
+                }
+              });
+            });
+
+            counts.sort((a, b) => b.count - a.count);
+
+            html += `
+              <div class="bg-white rounded-2xl border border-borderWarm p-5 sm:p-6 shadow-xs space-y-4">
+                <div class="flex items-start justify-between gap-2">
+                  <h3 class="text-base font-bold text-ink">
+                    <span class="text-navy font-extrabold mr-1.5">${q.number}.</span>${q.title}
+                  </h3>
+                  <span class="badge-nowrap text-xs font-semibold px-2.5 py-0.5 rounded-full bg-stone-100 text-muted">
+                    ${q.type === 'radio' ? '單選統計' : '複選統計'}
+                  </span>
+                </div>
+                <div class="space-y-3">
+                  ${counts.map((c) => {
+                    const pct = Math.round((c.count / total) * 100);
+                    return `
+                      <div class="space-y-1">
+                        <div class="flex items-center justify-between gap-3 text-xs sm:text-sm">
+                          <span class="font-medium text-ink">${c.label}</span>
+                          <span class="badge-nowrap font-bold text-navy">${c.count} 人 (${pct}%)</span>
+                        </div>
+                        <div class="w-full h-2.5 bg-stone-100 rounded-full overflow-hidden">
+                          <div class="h-full bg-navy rounded-full transition-all duration-500" style="width: ${pct}%;"></div>
+                        </div>
+                      </div>
+                    `;
+                  }).join('')}
+                </div>
+              </div>
+            `;
+          } else {
+            const items = statsRecords
+              .map((rec) => ({
+                who: `${rec.empName || '未填'} (${rec.empId || '-'})`,
+                text: (rec.answers && rec.answers[q.id]) || ''
+              }))
+              .filter((x) => x.text.trim() !== '');
+
+            html += `
+              <div class="bg-white rounded-2xl border border-borderWarm p-5 sm:p-6 shadow-xs space-y-3">
+                <div class="flex items-start justify-between gap-2">
+                  <h3 class="text-base font-bold text-ink">
+                    <span class="text-navy font-extrabold mr-1.5">${q.number}.</span>${q.title}
+                  </h3>
+                  <span class="badge-nowrap text-xs font-semibold px-2.5 py-0.5 rounded-full bg-amber-50 text-amber-900 border border-amber-200">
+                    簡答彙整 (${items.length} 則)
+                  </span>
+                </div>
+                ${items.length === 0 ? `<p class="text-xs text-muted">尚無文字填答內容</p>` : `
+                  <div class="divide-y divide-stone-100 border border-stone-200 rounded-xl overflow-hidden">
+                    ${items.map((it) => `
+                      <div class="p-3.5 bg-stone-50/50 text-xs sm:text-sm flex flex-col sm:flex-row sm:items-baseline gap-1.5 sm:gap-3">
+                        <span class="badge-nowrap font-bold text-navy shrink-0">${it.who}：</span>
+                        <span class="text-ink leading-relaxed">${it.text}</span>
+                      </div>
+                    `).join('')}
+                  </div>
+                `}
+              </div>
+            `;
+          }
+        });
+      });
+
+      dashboard.innerHTML = html;
+    }
+
+    // ==================== 7. 頁面初始化 ====================
+    function initSurveyApp() {
+      renderSurvey();
+      loadDraft();
+      updateProgress();
+    }
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', initSurveyApp);
+    } else {
+      initSurveyApp();
+    }
+  </script>
+</body>
+</html>
